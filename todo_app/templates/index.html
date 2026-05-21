@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Список дел</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+        }
+        .done {
+            text-decoration: line-through;
+            color: gray;
+        }
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+        li {
+            margin: 10px 0;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        /* Приоритеты цветом */
+        .high {
+            background-color: #ffebee;
+        }
+        .high .task-text {
+            color: #c62828;
+            font-weight: bold;
+        }
+        .medium {
+            background-color: #fff8e1;
+        }
+        .medium .task-text {
+            color: #f57c00;
+        }
+        .low {
+            background-color: #e8f5e9;
+        }
+        .low .task-text {
+            color: #2e7d32;
+        }
+        .task-text {
+            flex: 1;
+            font-size: 16px;
+        }
+        .task-date {
+            font-size: 12px;
+            color: #666;
+        }
+        a {
+            text-decoration: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+        }
+        .btn-done, .btn-edit, .btn-delete, .btn-priority {
+            margin-left: 5px;
+        }
+        .btn-done {
+            background: #4caf50;
+            color: white;
+        }
+        .btn-edit {
+            background: #2196f3;
+            color: white;
+        }
+        .btn-delete {
+            background: #f44336;
+            color: white;
+        }
+        .filter-bar {
+            margin: 20px 0;
+            padding: 10px;
+            background: #e9ecef;
+            border-radius: 8px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+        .filter-bar a {
+            background: #6c757d;
+            color: white;
+        }
+        .filter-bar a:hover {
+            background: #5a6268;
+        }
+        .stats {
+            margin: 15px 0;
+            padding: 10px;
+            background: #e3f2fd;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .stats span {
+            margin: 0 15px;
+        }
+        .high-count {
+            color: #c62828;
+            font-weight: bold;
+        }
+        .medium-count {
+            color: #f57c00;
+            font-weight: bold;
+        }
+        .low-count {
+            color: #2e7d32;
+            font-weight: bold;
+        }
+        form {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        input[type="text"] {
+            flex: 2;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        select {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        button {
+            padding: 10px 20px;
+            background: #4caf50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        .todo-icon {
+            font-size: 18px;
+        }
+        .small-btn {
+            background: #6c757d;
+            color: white;
+            padding: 5px 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📋 Мои задачи</h1>
+        
+        <!-- Счётчик невыполненных задач -->
+        <div class="stats">
+            <span>📊 Осталось задач: <strong>{{ tasks|selectattr('done', 'equalto', False)|list|length }}</strong></span>
+            <span>✅ Выполнено: <strong>{{ tasks|selectattr('done', 'equalto', True)|list|length }}</strong></span>
+        </div>
+        
+        <!-- Счётчик по приоритетам -->
+        <div class="stats">
+            <span>🔴 Высоких: <strong class="high-count">{{ tasks|selectattr('priority', 'equalto', 'высокий')|list|length }}</strong></span>
+            <span>🟡 Средних: <strong class="medium-count">{{ tasks|selectattr('priority', 'equalto', 'средний')|list|length }}</strong></span>
+            <span>🟢 Низких: <strong class="low-count">{{ tasks|selectattr('priority', 'equalto', 'низкий')|list|length }}</strong></span>
+        </div>
+        
+        <!-- Панель фильтров -->
+        <div class="filter-bar">
+            <a href="/">📋 Все задачи</a>
+            <a href="/active">🔄 Активные</a>
+            <a href="/completed">✅ Выполненные</a>
+            <a href="/by_priority">🏆 По приоритету</a>
+            <a href="/by_priority_active">⚡ Активные по приоритету</a>
+            <a href="/done_all">✓ Выполнить все</a>
+            <a href="/undone_all">↺ Отменить все</a>
+            <a href="/delete_all" style="background: #dc3545;">🗑 Очистить всё</a>
+        </div>
+        
+        <!-- Список задач -->
+        <ul>
+            {% for task in tasks %}
+            <li class="
+                {% if task.priority == 'высокий' %}high
+                {% elif task.priority == 'средний' %}medium
+                {% elif task.priority == 'низкий' %}low
+                {% endif %}
+            ">
+                <span class="todo-icon">
+                    {% if task.priority == 'высокий' %}🔴
+                    {% elif task.priority == 'средний' %}🟡
+                    {% else %}🟢
+                    {% endif %}
+                </span>
+                
+                <span class="task-text">
+                    {% if task.done %}
+                        <s>{{ task.text }}</s>
+                    {% else %}
+                        {{ task.text }}
+                    {% endif %}
+                </span>
+                
+                <span class="task-date">📅 {{ task.date }}</span>
+                
+                <div>
+                    <a href="/toggle/{{ loop.index0 }}" class="btn-done">
+                        {% if task.done %}↺ Отменить{% else %}✅ Выполнено{% endif %}
+                    </a>
+                    <a href="/edit/{{ loop.index0 }}" class="btn-edit">✏ Редактировать</a>
+                    <a href="/delete/{{ loop.index0 }}" class="btn-delete">🗑 Удалить</a>
+                </div>
+            </li>
+            {% else %}
+            <li style="text-align: center; color: #666;">
+                🎉 Нет задач! Добавьте первую задачу ниже.
+            </li>
+            {% endfor %}
+        </ul>
+        
+        <!-- Форма добавления задачи -->
+        <h2>➕ Добавить задачу</h2>
+        <form method="POST" action="/add">
+            <input type="text" name="task" placeholder="Новая задача..." required>
+            <select name="priority">
+                <option value="высокий">🔴 Высокий</option>
+                <option value="средний" selected>🟡 Средний</option>
+                <option value="низкий">🟢 Низкий</option>
+            </select>
+            <button type="submit">Добавить</button>
+        </form>
+    </div>
+</body>
+</html>
